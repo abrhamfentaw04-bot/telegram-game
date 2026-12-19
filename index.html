@@ -1,282 +1,209 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ethio Super Game Hub</title>
-    <style>
-        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 8px; text-align: center; user-select: none; }
-        .header { background: #1f1f1f; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-        .points { background: #f39c12; color: #000; padding: 4px 10px; border-radius: 15px; font-weight: bold; }
-        .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
-        .tab-btn { flex: 1; padding: 8px 2px; border: none; border-radius: 8px; background: #2c2c2c; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
-        .tab-btn.active { background: #27ae60; }
-        .section { display: none; }
-        .section.active { display: block; }
-        .game-box { background: #1e1e1e; padding: 10px; border-radius: 12px; }
-        canvas { border-radius: 10px; display: block; margin: 5px auto; touch-action: none; }
-        .action-btn { background: #2980b9; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 6px; font-weight: bold; }
-        .controls { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; }
-        .ctrl-btn { flex: 1; padding: 14px 5px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; }
-        .dama-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 288px; height: 288px; margin: 8px auto; border: 4px solid #5c3a21; }
-        .cell { width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; }
-        .cell.dark { background: #5c3a21; }
-        .cell.light { background: #deb887; }
-        .piece { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; }
-        .p-red { background: #e74c3c; border: 2px solid #fff; }
-        .p-black { background: #222; border: 2px solid #f1c40f; color: #f1c40f; }
-        .selected { box-shadow: 0 0 10px 3px #2ecc71; }
-        .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 8px 0; }
-        .num { background: #27ae60; padding: 6px 0; border-radius: 4px; font-size: 11px; cursor: pointer; }
-        .num.taken { background: #c0392b; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ethio Game Hub</title>
+<style>
+body{font-family:sans-serif;background:#121212;color:#fff;margin:0;padding:8px;text-align:center;user-select:none}
+.hdr{background:#1f1f1f;padding:8px 12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.pts{background:#f39c12;color:#000;padding:4px 10px;border-radius:15px;font-weight:bold}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tbtn{flex:1;padding:8px 2px;border:none;border-radius:8px;background:#2c2c2c;color:#fff;font-weight:bold;font-size:12px}
+.tbtn.active{background:#27ae60}
+.sec{display:none}.sec.active{display:block}
+.box{background:#1e1e1e;padding:10px;border-radius:12px}
+canvas{border-radius:10px;display:block;margin:5px auto;touch-action:none}
+.abtn{background:#2980b9;color:#fff;border:none;padding:10px;border-radius:8px;font-size:14px;width:100%;margin-top:6px;font-weight:bold}
+.ctrls{display:flex;gap:6px;margin-top:8px}
+.cbtn{flex:1;padding:14px 5px;border:none;border-radius:8px;font-size:14px;font-weight:bold;color:#fff}
+.dboard{display:grid;grid-template-columns:repeat(8,1fr);width:288px;height:288px;margin:8px auto;border:4px solid #5c3a21}
+.cell{width:36px;height:36px;display:flex;justify-content:center;align-items:center}
+.dark{background:#5c3a21}.light{background:#deb887}
+.pc{width:26px;height:26px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:12px}
+.red{background:#e74c3c;border:2px solid #fff}.blk{background:#222;border:2px solid #f1c40f;color:#f1c40f}
+.sel{box-shadow:0 0 10px 3px #2ecc71}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:8px 0}
+.num{background:#27ae60;padding:6px 0;border-radius:4px;font-size:11px}.num.taken{background:#c0392b}
+</style>
 </head>
 <body>
-
-<div class="header">
-    <span>🎮 Ethio Game Hub 🔊</span>
-    <span class="points">ነጥብ: <span id="pts">100</span></span>
-</div>
-
+<div class="hdr"><span>🎮 Ethio Game Hub</span><span class="pts">ነጥብ: <span id="pts">100</span></span></div>
 <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('race', this)">🏎 ውድድር</button>
-    <button class="tab-btn" onclick="showTab('dama', this)">♟ ዳማ</button>
-    <button class="tab-btn" onclick="showTab('pool', this)">🎱 ፑል</button>
-    <button class="tab-btn" onclick="showTab('raffle', this)">🎟 ዕጣ</button>
+<button class="tbtn active" onclick="tab('race',this)">🏎 ውድድር</button>
+<button class="tbtn" onclick="tab('dama',this)">♟ ዳማ</button>
+<button class="tbtn" onclick="tab('pool',this)">🎱 ፑል</button>
+<button class="tbtn" onclick="tab('raffle',this)">🎟 ዕጣ</button>
 </div>
-
-<div id="race" class="section active">
-    <div class="game-box">
-        <div style="display:flex; gap:5px; margin-bottom:6px;">
-            <select id="veh-type" style="flex:1; padding:6px; border-radius:6px;">
-                <option value="car">🏎 መኪና</option>
-                <option value="moto">🏍 ሞተር ሳይክል</option>
-            </select>
-            <select id="road-type" onchange="resetRace()" style="flex:1; padding:6px; border-radius:6px;">
-                <option value="city">🏙 ከተማ</option>
-                <option value="rural">🌾 ገጠር</option>
-                <option value="snow">❄️ በረዶ</option>
-            </select>
-        </div>
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-            <span>ደረጃ: <strong id="race-lvl" style="color:#f1c40f;">1 / 10</strong></span>
-            <span>ፍጥነት: <strong id="race-spd">0</strong> km/h</span>
-            <span>ርቀት: <strong id="race-dist">0</strong>%</span>
-        </div>
-        <canvas id="raceCanvas" width="290" height="310" style="background:#2c3e50;"></canvas>
-        <div class="controls">
-            <button class="ctrl-btn" style="background:#34495e;" onmousedown="moveCar(-1)" ontouchstart="moveCar(-1)">⬅️ ግራ</button>
-            <button class="ctrl-btn" style="background:#c0392b;" onmousedown="setBrake(true)" onmouseup="setBrake(false)" ontouchstart="setBrake(true)" ontouchend="setBrake(false)">🛑 ፍሬን</button>
-            <button class="ctrl-btn" style="background:#27ae60;" onmousedown="setGas(true)" onmouseup="setGas(false)" ontouchstart="setGas(true)" ontouchend="setGas(false)">⛽ ነዳጅ</button>
-            <button class="ctrl-btn" style="background:#34495e;" onmousedown="moveCar(1)" ontouchstart="moveCar(1)">ቀኝ ➡️</button>
-        </div>
-    </div>
+<div id="race" class="sec active"><div class="box">
+<div style="display:flex;gap:5px;margin-bottom:6px">
+<select id="vt" style="flex:1;padding:6px;border-radius:6px"><option value="car">🏎 መኪና</option><option value="moto">🏍 ሞተር</option></select>
+<select id="rt" onchange="rstR()" style="flex:1;padding:6px;border-radius:6px"><option value="city">🏙 ከተማ</option><option value="rural">🌾 ገጠር</option><option value="snow">❄️ በረዶ</option></select>
 </div>
-
-<div id="dama" class="section">
-    <div class="game-box">
-        <div style="display:flex; justify-content:space-between; font-size:13px;">
-            <span id="dama-turn" style="color:#2ecc71;">ተራ: ቀይ (አንተ)</span>
-            <button onclick="initDama()" style="background:#7f8c8d; color:#fff; border:none; border-radius:5px; padding:3px 8px;">🔄 እንደገና</button>
-        </div>
-        <div class="dama-board" id="dama-board"></div>
-    </div>
+<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+<span>ደረጃ: <strong id="rl" style="color:#f1c40f">1/10</strong></span>
+<span>ፍጥነት: <strong id="rs">0</strong> km/h</span>
+<span>ርቀት: <strong id="rd">0</strong>%</span>
 </div>
-
-<div id="pool" class="section">
-    <div class="game-box">
-        <div style="display:flex; justify-content:space-between; font-size:12px;">
-            <span>ቀጣይ ኳስ: <strong id="next-ball" style="color:#f1c40f;">1</strong></span>
-            <span id="pool-msg" style="color:#2ecc71;">ነጯን ኳስ ጎትተህ ምታ!</span>
-        </div>
-        <canvas id="poolCanvas" width="290" height="380" style="background:#0b6623; border:6px solid #5c3a21;"></canvas>
-        <button class="action-btn" style="background:#7f8c8d; padding:6px;" onclick="initPool()">🔄 ኳሶቹን ደርድር</button>
-    </div>
+<canvas id="rc" width="290" height="310" style="background:#2c3e50"></canvas>
+<div class="ctrls">
+<button class="cbtn" style="background:#34495e" ontouchstart="mv(-1)" onmousedown="mv(-1)">⬅️ ግራ</button>
+<button class="cbtn" style="background:#c0392b" ontouchstart="bk=1" ontouchend="bk=0" onmousedown="bk=1" onmouseup="bk=0">🛑 ፍሬን</button>
+<button class="cbtn" style="background:#27ae60" ontouchstart="gs=1" ontouchend="gs=0" onmousedown="gs=1" onmouseup="gs=0">⛽ ነዳጅ</button>
+<button class="cbtn" style="background:#34495e" ontouchstart="mv(1)" onmousedown="mv(1)">ቀኝ ➡️</button>
+</div></div></div>
+<div id="dama" class="sec"><div class="box">
+<div style="display:flex;justify-content:space-between;font-size:13px">
+<span id="dt" style="color:#2ecc71">ተራ: ቀይ (አንተ)</span>
+<button onclick="iDama()" style="background:#7f8c8d;color:#fff;border:none;border-radius:5px;padding:3px 8px">🔄 እንደገና</button>
+</div><div class="dboard" id="db"></div></div></div>
+<div id="pool" class="sec"><div class="box">
+<div style="display:flex;justify-content:space-between;font-size:12px">
+<span>ቀጣይ ኳስ: <strong id="nb" style="color:#f1c40f">1</strong></span>
+<span id="pm" style="color:#2ecc71">ነጯን ኳስ ጎትተህ ምታ!</span>
 </div>
-
-<div id="raffle" class="section">
-    <div class="game-box">
-        <p style="font-size:12px; margin:2px;">ቁጥር ይምረጡ (10 ነጥብ)</p>
-        <div class="grid" id="num-grid"></div>
-        <button class="action-btn" style="background:#8e44ad;" onclick="spinWinner()">🎰 ዕጣውን አሽከርክር</button>
-        <h4 id="winner-msg" style="color:#f1c40f; margin:6px 0;"></h4>
-    </div>
-</div>
-
+<canvas id="pc" width="290" height="380" style="background:#0b6623;border:6px solid #5c3a21"></canvas>
+<button class="abtn" style="background:#7f8c8d;padding:6px" onclick="iPool()">🔄 ኳሶቹን ደርድር</button>
+</div></div>
+<div id="raffle" class="sec"><div class="box">
+<p style="font-size:12px;margin:2px">ቁጥር ይምረጡ (10 ነጥብ)</p>
+<div class="grid" id="ng"></div>
+<button class="abtn" style="background:#8e44ad" onclick="spin()">🎰 ዕጣውን አሽከርክር</button>
+<h4 id="wm" style="color:#f1c40f;margin:6px 0"></h4>
+</div></div>
 <script>
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, type, dur, vol) {
-        try {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            let osc = audioCtx.createOscillator();
-            let gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + dur);
-        } catch(e) {}
-    }
-
-    let points = 100;
-    function updatePoints(v) { points += v; document.getElementById('pts').innerText = points; }
-    function showTab(id, btn) {
-        playTone(500, 'sine', 0.08, 0.08);
-        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        btn.classList.add('active');
-    }
-
-    // 1. ውድድር
-    const rCanvas = document.getElementById('raceCanvas');
-    const rCtx = rCanvas.getContext('2d');
-    let level = 1, speed = 0, dist = 0, carLane = 1, gas = false, brake = false, roadOffset = 0;
-    let obstacles = [];
-    const lanes =;
-
-    function setGas(v) { gas = v; if(v) playTone(110, 'sawtooth', 0.25, 0.08); }
-    function setBrake(v) { brake = v; if(v) playTone(180, 'square', 0.2, 0.07); }
-    function moveCar(dir) { carLane = Math.max(0, Math.min(2, carLane + dir)); playTone(350, 'sine', 0.06, 0.06); }
-
-    function resetRace() {
-        speed = 0; dist = 0; obstacles = [];
-        document.getElementById('race-lvl').innerText = level + ' / 10';
-    }
-
-    function updateRace() {
-        let road = document.getElementById('road-type').value;
-        let veh = document.getElementById('veh-type').value;
-        let maxSpd = 6 + level * 1.2;
-
-        if (gas) {
-            speed = Math.min(maxSpd, speed + 0.25);
-            if (Math.random() < 0.25) playTone(80 + speed * 14, 'sawtooth', 0.09, 0.04);
-        } else if (brake) {
-            speed = Math.max(0, speed - 0.5);
-        } else {
-            speed = Math.max(0, speed - 0.08);
-        }
-
-        if (road === 'snow' && brake) speed = Math.max(0, speed + 0.25);
-
-        dist += speed * 0.05;
-        roadOffset = (roadOffset + speed) % 30;
-        document.getElementById('race-spd').innerText = Math.round(speed * 15);
-        document.getElementById('race-dist').innerText = Math.min(100, Math.round(dist));
-
-        rCtx.fillStyle = road === 'city' ? '#2c3e50' : (road === 'rural' ? '#7f5539' : '#dfe6e9');
-        rCtx.fillRect(0, 0, 290, 310);
-
-        rCtx.strokeStyle = road === 'snow' ? '#74b9ff' : '#fff';
-        rCtx.lineWidth = 3;
-        rCtx.setLineDash([15, 15]);
-        rCtx.lineDashOffset = -roadOffset;
-        rCtx.beginPath();
-        rCtx.moveTo(100, 0); rCtx.lineTo(100, 310);
-        rCtx.moveTo(190, 0); rCtx.lineTo(190, 310);
-        rCtx.stroke();
-        rCtx.setLineDash([]);
-
-        if (speed > 1 && Math.random() < 0.02 + level * 0.004) {
-            obstacles.push({ lane: Math.floor(Math.random() * 3), y: -30 });
-        }
-
-        rCtx.font = '28px sans-serif';
-        rCtx.textAlign = 'center';
-        rCtx.textBaseline = 'middle';
-
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-            let o = obstacles[i];
-            o.y += speed;
-function sDrag(e) {
-let p = getPPos(e), cue = balls[0];
-if (Math.hypot(p.x - cue.x, p.y - cue.y) < 35 && Math.hypot(cue.vx, cue.vy) === 0) {
-isDrag = true; dX = p.x; dY = p.y;
+let pts=100;
+function upP(v){pts+=v;document.getElementById('pts').innerText=pts;}
+function tab(id,b){
+document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');b.classList.add('active');
+}
+// 1. Race
+const rc=document.getElementById('rc'),rx=rc.getContext('2d');
+let lv=1,sp=0,ds=0,ln=1,gs=0,bk=0,ro=0,obs=new Array();
+const lns=new Array(50,145,240);
+function mv(d){ln=Math.max(0,Math.min(2,ln+d));}
+function rstR(){sp=0;ds=0;obs=new Array();document.getElementById('rl').innerText=lv+'/10';}
+function loopR(){
+let rd=document.getElementById('rt').value,vh=document.getElementById('vt').value,ms=6+lv*1.2;
+if(gs)sp=Math.min(ms,sp+0.25);else if(bk)sp=Math.max(0,sp-0.5);else sp=Math.max(0,sp-0.08);
+if(rd==='snow'&&bk)sp=Math.max(0,sp+0.25);
+ds+=sp*0.05;ro=(ro+sp)%30;
+document.getElementById('rs').innerText=Math.round(sp*15);
+document.getElementById('rd').innerText=Math.min(100,Math.round(ds));
+rx.fillStyle=rd==='city'?'#2c3e50':(rd==='rural'?'#7f5539':'#dfe6e9');
+rx.fillRect(0,0,290,310);
+rx.strokeStyle=rd==='snow'?'#74b9ff':'#fff';rx.lineWidth=3;rx.setLineDash(new Array(15,15));rx.lineDashOffset=-ro;
+rx.beginPath();rx.moveTo(100,0);rx.lineTo(100,310);rx.moveTo(190,0);rx.lineTo(190,310);rx.stroke();rx.setLineDash(new Array());
+if(sp>1&&Math.random()<0.02+lv*0.004)obs.push({l:Math.floor(Math.random()*3),y:-30});
+rx.font='28px sans-serif';rx.textAlign='center';rx.textBaseline='middle';
+for(let i=obs.length-1;i>=0;i--){
+let o=obs[i];o.y+=sp;
+rx.fillText(rd==='city'?'🚙':(rd==='rural'?'🪨':'⛄'),lns[o.l],o.y);
+if(o.l===ln&&Math.abs(o.y-265)<25){sp=0;obs.splice(i,1);}else if(o.y>330)obs.splice(i,1);
+}
+rx.font='34px sans-serif';rx.fillText(vh==='car'?'🏎️':'🏍️',lns[ln],265);
+if(ds>=100){upP(20);lv=lv<10?lv+1:1;rstR();}
+requestAnimationFrame(loopR);
+}
+loopR();
+// 2. Dama
+let bd=new Array(),sel=null,trn='red';
+function iDama(){
+bd=new Array();
+for(let r=0;r<8;r++){let row=new Array();for(let c=0;c<8;c++){
+if((r+c)%2===1&&r<3)row.push({c:'blk',k:0});else if((r+c)%2===1&&r>4)row.push({c:'red',k:0});else row.push(null);
+}bd.push(row);}
+sel=null;trn='red';document.getElementById('dt').innerText='ተራ: ቀይ (አንተ)';rDama();
+}
+function rDama(){
+const el=document.getElementById('db');el.innerHTML='';
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+let cl=document.createElement('div');cl.className='cell '+((r+c)%2===1?'dark':'light');
+let p=bd[r][c];
+if(p){let pe=document.createElement('div');pe.className='pc '+p.c+(sel&&sel.r===r&&sel.c===c?' sel':'');if(p.k)pe.innerText='👑';cl.appendChild(pe);}
+cl.onclick=()=>clkD(r,c);el.appendChild(cl);
 }
 }
-function mDrag(e) { if (!isDrag) return; e.preventDefault(); let p = getPPos(e); dX = p.x; dY = p.y; }
-function eDrag() {
-if (!isDrag) return; isDrag = false;
-let cue = balls[0];
-cue.vx = Math.max(-13, Math.min(13, (cue.x - dX) * 0.15));
-cue.vy = Math.max(-13, Math.min(13, (cue.y - dY) * 0.15));
-playTone(220, 'sine', 0.1, 0.15);
-}
-function updatePool() {
-pCtx.clearRect(0, 0, 290, 380);
-pCtx.fillStyle = '#000';
-pockets.forEach(p => { pCtx.beginPath(); pCtx.arc(p.x, p.y, 14, 0, Math.PI * 2); pCtx.fill(); });
-for (let i = 0; i < balls.length; i++) {
-let b = balls[i]; if (!b.active) continue;
-b.x += b.vx; b.y += b.vy; b.vx *= 0.985; b.vy *= 0.985;
-if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
-if (b.x < R + 4) { b.x = R + 4; b.vx *= -0.85; }
-if (b.x > 286 - R) { b.x = 286 - R; b.vx *= -0.85; }
-if (b.y < R + 4) { b.y = R + 4; b.vy *= -0.85; }
-if (b.y > 376 - R) { b.y = 376 - R; b.vy *= -0.85; }
-pockets.forEach(p => {
-if (Math.hypot(b.x - p.x, b.y - p.y) < 15) {
-if (b.num === 0) {
-b.x = 145; b.y = 300; b.vx = 0; b.vy = 0;
-playTone(140, 'sawtooth', 0.25, 0.12);
-} else {
-b.active = false; updatePoints(b.num);
-playTone(650, 'sine', 0.2, 0.15);
-document.getElementById('pool-msg').innerText = '🎉 #' + b.num + ' (+' + b.num + ' ነጥብ)';
-updateNextBall();
+function clkD(r,c){
+if(trn!=='red')return;let p=bd[r][c];
+if(p&&p.c==='red'){sel={r,c};rDama();}
+else if(sel&&!p&&(r+c)%2===1){
+let dr=r-sel.r,dc=c-sel.c,pc=bd[sel.r][sel.c];
+if(Math.abs(dr)===1&&Math.abs(dc)===1&&(pc.k||dr<0))mvD(sel.r,sel.c,r,c);
+else if(Math.abs(dr)===2&&Math.abs(dc)===2){
+let mr=sel.r+dr/2,mc=sel.c+dc/2;
+if(bd[mr][mc]&&bd[mr][mc].c==='blk'){bd[mr][mc]=null;upP(5);mvD(sel.r,sel.c,r,c);}
 }
 }
-});
-for (let j = i + 1; j < balls.length; j++) {
-let b2 = balls[j]; if (!b2.active) continue;
-let dx = b2.x - b.x, dy = b2.y - b.y, dist = Math.hypot(dx, dy);
-if (dist < R * 2) {
-playTone(750, 'sine', 0.03, 0.04);
-let ang = Math.atan2(dy, dx), s = Math.sin(ang), c = Math.cos(ang);
-let vx1 = b.vx * c + b.vy * s, vy1 = b.vy * c - b.vx * s;
-let vx2 = b2.vx * c + b2.vy * s, vy2 = b2.vy * c - b2.vx * s;
-b.vx = vx2 * c - vy1 * s; b.vy = vy1 * c + vx2 * s;
-b2.vx = vx1 * c - vy2 * s; b2.vy = vy2 * c + vx1 * s;
-let ov = (R * 2 - dist) / 2;
-b.x -= ov * c; b.y -= ov * s; b2.x += ov * c; b2.y += ov * s;
+}
+function mvD(sr,sc,er,ec){
+let pc=bd[sr][sc];bd[er][ec]=pc;bd[sr][sc]=null;
+if(pc.c==='red'&&er===0)pc.k=1;if(pc.c==='blk'&&er===7)pc.k=1;
+sel=null;trn=trn==='red'?'blk':'red';
+document.getElementById('dt').innerText=trn==='red'?'ተራ: ቀይ (አንተ)':'ተራ: ጥቁር (ኮምፒውተር)';rDama();
+if(trn==='blk')setTimeout(aiD,400);
+}
+function aiD(){
+let mvs=new Array();
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+let p=bd[r][c];if(p&&p.c==='blk'){
+let drs=p.k?new Array(1,-1):new Array(1),dcs=new Array(-1,1);
+drs.forEach(dr=>dcs.forEach(dc=>{
+let nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2;
+if(jr>=0&&jr<8&&jc>=0&&jc<8&&bd[nr][nc]&&bd[nr][nc].c==='red'&&!bd[jr][jc])mvs.unshift({sr:r,sc:c,er:jr,ec:jc,cr:nr,cc:nc});
+else if(nr>=0&&nr<8&&nc>=0&&nc<8&&!bd[nr][nc])mvs.push({sr:r,sc:c,er:nr,ec:nc});
+}));
 }
 }
-pCtx.beginPath(); pCtx.arc(b.x, b.y, R, 0, Math.PI * 2); pCtx.fillStyle = bCols[b.num]; pCtx.fill();
-if (b.num > 0) {
-pCtx.fillStyle = '#fff'; pCtx.beginPath(); pCtx.arc(b.x, b.y, 4, 0, Math.PI * 2); pCtx.fill();
-pCtx.fillStyle = '#000'; pCtx.font = 'bold 6.5px sans-serif'; pCtx.textAlign = 'center'; pCtx.textBaseline = 'middle';
-pCtx.fillText(b.num, b.x, b.y);
+if(mvs.length){let m=mvs[0].cr!==undefined?mvs[0]:mvs[Math.floor(Math.random()*mvs.length)];if(m.cr!==undefined)bd[m.cr][m.cc]=null;mvD(m.sr,m.sc,m.er,m.ec);}
+else{trn='red';document.getElementById('dt').innerText='🎉 አሸነፍክ! (+30)';upP(30);}
 }
+iDama();
+// 3. Pool
+const pc=document.getElementById('pc'),px=pc.getContext('2d'),R=8.5;
+const pks=new Array({x:12,y:12},{x:278,y:12},{x:10,y:190},{x:280,y:190},{x:12,y:368},{x:278,y:368});
+const cols=new Array('#fff','#f1c40f','#2980b9','#e74c3c','#8e44ad','#e67e22','#27ae60','#800000','#111','#f39c12','#3498db','#c0392b','#9b59b6','#d35400','#2ecc71','#a52a2a');
+let bls=new Array(),drg=0,dx=0,dy=0;
+function iPool(){
+bls=new Array({n:0,x:145,y:300,vx:0,vy:0,a:1});let n=1;
+for(let r=0;r<5;r++)for(let c=0;c<=r;c++)bls.push({n:n++,x:145+(c-r/2)*18,y:110-r*15.3,vx:0,vy:0,a:1});
+upNB();
 }
-if (isDrag) {
-let cue = balls[0]; pCtx.beginPath(); pCtx.moveTo(cue.x, cue.y);
-pCtx.lineTo(cue.x + (cue.x - dX), cue.y + (cue.y - dY));
-pCtx.strokeStyle = 'rgba(255,255,255,0.7)'; pCtx.lineWidth = 2; pCtx.stroke();
+function upNB(){let a=bls.filter(b=>b.a&&b.n>0).map(b=>b.n);document.getElementById('nb').innerText=a.length?Math.min(...a):'አለቀ!';}
+function gp(e){let r=pc.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
+pc.onmousedown=pc.ontouchstart=e=>{let p=gp(e),c=bls[0];if(Math.hypot(p.x-c.x,p.y-c.y)<35&&!c.vx&&!c.vy){drg=1;dx=p.x;dy=p.y;}};
+window.onmousemove=window.ontouchmove=e=>{if(drg){let p=gp(e);dx=p.x;dy=p.y;}};
+Use code with caution.
+window.onmouseup=window.ontouchend=()=>{if(drg){drg=0;let c=bls[0];c.vx=Math.max(-13,Math.min(13,(c.x-dx)0.15));c.vy=Math.max(-13,Math.min(13,(c.y-dy)0.15));}};
+function loopP(){
+px.clearRect(0,0,290,380);px.fillStyle='#000';
+pks.forEach(p=>{px.beginPath();px.arc(p.x,p.y,14,0,6.28);px.fill();});
+for(let i=0;i<bls.length;i++){
+let b=bls[i];if(!b.a)continue;
+b.x+=b.vx;b.y+=b.vy;b.vx=0.985;b.vy=0.985;
+if(Math.hypot(b.vx,b.vy)<0.08)b.vx=b.vy=0;
+if(b.x<12.5){b.x=12.5;b.vx*=-0.85;}if(b.x>277.5){b.x=277.5;b.vx*=-0.85;}
+if(b.y<12.5){b.y=12.5;b.vy*=-0.85;}if(b.y>367.5){b.y=367.5;b.vy*=-0.85;}
+pks.forEach(p=>{if(Math.hypot(b.x-p.x,b.y-p.y)<15){if(b.n===0){b.x=145;b.y=300;b.vx=b.vy=0;}else{b.a=0;upP(b.n);document.getElementById('pm').innerText='🎉 #'+b.n+' (+'+b.n+')';upNB();}}});
+for(let j=i+1;j<bls.length;j++){
+let b2=bls[j];if(!b2.a)continue;let x=b2.x-b.x,y=b2.y-b.y,d=Math.hypot(x,y);
+if(d<17){let a=Math.atan2(y,x),s=Math.sin(a),c=Math.cos(a),v1=b.vxc+b.vys,u1=b.vyc-b.vxs,v2=b2.vxc+b2.vys,u2=b2.vyc-b2.vxs;
+b.vx=v2c-u1s;b.vy=u1c+v2s;b2.vx=v1c-u2s;b2.vy=u2c+v1s;let o=(17-d)/2;b.x-=oc;b.y-=os;b2.x+=oc;b2.y+=os;}
 }
-requestAnimationFrame(updatePool);
+px.beginPath();px.arc(b.x,b.y,R,0,6.28);px.fillStyle=cols[b.n];px.fill();
+if(b.n>0){px.fillStyle='#fff';px.beginPath();px.arc(b.x,b.y,4,0,6.28);px.fill();px.fillStyle='#000';px.font='bold 6.5px sans-serif';px.textAlign='center';px.textBaseline='middle';px.fillText(b.n,b.x,b.y);}
 }
-initPool(); updatePool();
-// 4. ዕጣ
-let taken = [];
-const grid = document.getElementById('num-grid');
-for (let i = 1; i <= 100; i++) {
-let d = document.createElement('div'); d.className = 'num'; d.innerText = i;
-d.onclick = () => {
-if (!taken.includes(i) && points >= 10) {
-updatePoints(-10); taken.push(i); d.classList.add('taken');
-playTone(480, 'sine', 0.1, 0.1);
+if(drg){let c=bls[0];px.beginPath();px.moveTo(c.x,c.y);px.lineTo(c.x+(c.x-dx),c.y+(c.y-dy));px.strokeStyle='#fff';px.lineWidth=2;px.stroke();}
+requestAnimationFrame(loopP);
 }
-};
-grid.appendChild(d);
+iPool();loopP();
+// 4. Raffle
+let tkn=new Array();const ng=document.getElementById('ng');
+for(let i=1;i<=100;i++){
+let d=document.createElement('div');d.className='num';d.innerText=i;
+d.onclick=()=>{if(!tkn.includes(i)&&pts>=10){upP(-10);tkn.push(i);d.classList.add('taken');}};
+ng.appendChild(d);
 }
-function spinWinner() {
-if (!taken.length) return;
-let w = taken[Math.floor(Math.random() * taken.length)];
-playTone(720, 'triangle', 0.45, 0.18);
-document.getElementById('winner-msg').innerText = '🎉 አሸናፊ: ' + w + ' (+50 ነጥብ)';
-updatePoints(50);
-}
+function spin(){if(tkn.length){let w=tkn[Math.floor(Math.random()*tkn.length)];document.getElementById('wm').innerText='🎉 አሸናፊ: '+w+' (+50)';upP(50);}}
