@@ -108,7 +108,6 @@
 </div>
 
 <script>
-    // የድምጽ ሲስተም (Web Audio)
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playTone(freq, type, dur, vol) {
         try {
@@ -139,22 +138,24 @@
     // 1. ባለ 10 ደረጃ ውድድር
     const rCanvas = document.getElementById('raceCanvas');
     const rCtx = rCanvas.getContext('2d');
-    let level = 1, speed = 0, dist = 0, carLane = 1, gas = false, brake = false;
-    let obstacles = new Array();
-    const lanes = new Array(50, 145, 240);
+    let level = 1, speed = 0, dist = 0, carLane = 1, gas = false, brake = false, roadOffset = 0;
+    let obstacles = [];
+    const lanes =;
 
     function setGas(v) { gas = v; if(v) playTone(110, 'sawtooth', 0.25, 0.08); }
     function setBrake(v) { brake = v; if(v) playTone(180, 'square', 0.2, 0.07); }
     function moveCar(dir) { carLane = Math.max(0, Math.min(2, carLane + dir)); playTone(350, 'sine', 0.06, 0.06); }
 
     function resetRace() {
-        speed = 0; dist = 0; obstacles = new Array();
+        speed = 0; dist = 0; obstacles = [];
         document.getElementById('race-lvl').innerText = level + ' / 10';
     }
 
     function updateRace() {
         let road = document.getElementById('road-type').value;
+        let veh = document.getElementById('veh-type').value;
         let maxSpd = 6 + level * 1.2;
+
         if (gas) {
             speed = Math.min(maxSpd, speed + 0.25);
             if (Math.random() < 0.25) playTone(80 + speed * 14, 'sawtooth', 0.09, 0.04);
@@ -167,89 +168,28 @@
         if (road === 'snow' && brake) speed = Math.max(0, speed + 0.25);
 
         dist += speed * 0.05;
+        roadOffset = (roadOffset + speed) % 30;
         document.getElementById('race-spd').innerText = Math.round(speed * 15);
         document.getElementById('race-dist').innerText = Math.min(100, Math.round(dist));
 
         rCtx.fillStyle = road === 'city' ? '#2c3e50' : (road === 'rural' ? '#7f5539' : '#dfe6e9');
         rCtx.fillRect(0, 0, 290, 310);
+
         rCtx.strokeStyle = road === 'snow' ? '#74b9ff' : '#fff';
-        rCtx.setLineDash(new Array(15, 15));
-        rCtx.beginPath(); rCtx.moveTo(100, 0); rCtx.lineTo(100, 310); rCtx.moveTo(190, 0); rCtx.lineTo(190, 310); rCtx.stroke();
+        rCtx.lineWidth = 3;
+        rCtx.setLineDash([15, 15]);
+        rCtx.lineDashOffset = -roadOffset;
+        rCtx.beginPath();
+        rCtx.moveTo(100, 0); rCtx.lineTo(100, 310);
+        rCtx.moveTo(190, 0); rCtx.lineTo(190, 310);
+        rCtx.stroke();
+        rCtx.setLineDash([]);
 
         if (speed > 1 && Math.random() < 0.02 + level * 0.004) {
             obstacles.push({ lane: Math.floor(Math.random() * 3), y: -30 });
         }
 
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-            let o = obstacles[i];
-            o.y += speed;
-            rCtx.font = '26px sans-serif'; rCtx.textAlign = 'center';
-            rCtx.fillText(road === 'city' ? '🚙' : (road === 'rural' ? '🪨' : '⛄'), lanes[o.lane], o.y);
-}
-function mDrag(e) { if (!isDrag) return; e.preventDefault(); let p = getPPos(e); dX = p.x; dY = p.y; }
-function eDrag() {
-if (!isDrag) return; isDrag = false;
-let cue = balls[0];
-cue.vx = Math.max(-13, Math.min(13, (cue.x - dX) * 0.15));
-cue.vy = Math.max(-13, Math.min(13, (cue.y - dY) * 0.15));
-playTone(220, 'sine', 0.1, 0.15);
-}
-function updatePool() {
-pCtx.clearRect(0, 0, 290, 380);
-pCtx.fillStyle = '#000';
-pockets.forEach(p => { pCtx.beginPath(); pCtx.arc(p.x, p.y, 14, 0, Math.PI*2); pCtx.fill(); });
-for (let i = 0; i < balls.length; i++) {
-let b = balls[i]; if (!b.active) continue;
-b.x += b.vx; b.y += b.vy; b.vx *= 0.985; b.vy *= 0.985;
-if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
-if (b.x < R+4) { b.x = R+4; b.vx *= -0.85; }
-if (b.x > 286-R) { b.x = 286-R; b.vx *= -0.85; }
-if (b.y < R+4) { b.y = R+4; b.vy *= -0.85; }
-if (b.y > 376-R) { b.y = 376-R; b.vy *= -0.85; }
-pockets.forEach(p => {
-if (Math.hypot(b.x - p.x, b.y - p.y) < 15) {
-if (b.num === 0) { b.x = 145; b.y = 300; b.vx = 0; b.vy = 0; playTone(140, 'sawtooth', 0.25, 0.12); }
-else { b.active = false; updatePoints(b.num); playTone(650, 'sine', 0.2, 0.15); document.getElementById('pool-msg').innerText = '🎉 #' + b.num + ' (+' + b.num + ' ነጥብ)'; updateNextBall(); }
-}
-});
-for (let j = i + 1; j < balls.length; j++) {
-let b2 = balls[j]; if (!b2.active) continue;
-let dx = b2.x - b.x, dy = b2.y - b.y, dist = Math.hypot(dx, dy);
-if (dist < R * 2) {
-playTone(750, 'sine', 0.03, 0.04);
-let ang = Math.atan2(dy, dx), s = Math.sin(ang), c = Math.cos(ang);
-let vx1 = b.vxc + b.vys, vy1 = b.vyc - b.vxs, vx2 = b2.vxc + b2.vys, vy2 = b2.vyc - b2.vxs;
-b.vx = vx2c - vy1s; b.vy = vy1c + vx2s; b2.vx = vx1c - vy2s; b2.vy = vy2c + vx1s;
-let ov = (R2 - dist)/2; b.x -= ovc; b.y -= ovs; b2.x += ovc; b2.y += ovs;
-}
-}
-pCtx.beginPath(); pCtx.arc(b.x, b.y, R, 0, Math.PI2); pCtx.fillStyle = bCols[b.num]; pCtx.fill();
-if (b.num > 0) {
-pCtx.fillStyle = '#fff'; pCtx.beginPath(); pCtx.arc(b.x, b.y, 4, 0, Math.PI*2); pCtx.fill();
-pCtx.fillStyle = '#000'; pCtx.font = 'bold 6.5px sans-serif'; pCtx.textAlign = 'center'; pCtx.textBaseline = 'middle';
-pCtx.fillText(b.num, b.x, b.y);
-}
-}
-if (isDrag) {
-let cue = balls[0]; pCtx.beginPath(); pCtx.moveTo(cue.x, cue.y);
-pCtx.lineTo(cue.x + (cue.x - dX), cue.y + (cue.y - dY));
-pCtx.strokeStyle = 'rgba(255,255,255,0.7)'; pCtx.lineWidth = 2; pCtx.stroke();
-}
-requestAnimationFrame(updatePool);
-}
-initPool(); updatePool();
-// 4. 1-100 ዕጣ
-let taken = new Array();
-const grid = document.getElementById('num-grid');
-for (let i = 1; i <= 100; i++) {
-let d = document.createElement('div'); d.className = 'num'; d.innerText = i;
-d.onclick = () => { if (!taken.includes(i) && points >= 10) { updatePoints(-10); taken.push(i); d.classList.add('taken'); playTone(480, 'sine', 0.1, 0.1); } };
-grid.appendChild(d);
-}
-function spinWinner() {
-if (!taken.length) return;
-let w = taken[Math.floor(Math.random() * taken.length)];
-playTone(720, 'triangle', 0.45, 0.18);
-document.getElementById('winner-msg').innerText = '🎉 አሸናፊ: ' + w + ' (+50 ነጥብ)'; updatePoints(50);
-}
+        rCtx.font = '28px sans-serif';
+        rCtx.textAlign = 'center';
+        rCtx.textBaseline = 'middle';
 
