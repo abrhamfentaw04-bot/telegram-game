@@ -2,81 +2,115 @@
 <html lang="am">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ethio Fun Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ethio Super Game Hub</title>
     <script src="https://telegram.org"></script>
     <style>
-        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 15px; text-align: center; }
-        .header { background: #1f1f1f; padding: 12px; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
-        .points { background: #f39c12; color: #000; padding: 5px 12px; border-radius: 20px; font-weight: bold; }
-        .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
-        .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #2c2c2c; color: #fff; font-weight: bold; cursor: pointer; }
+        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 8px; text-align: center; user-select: none; }
+        .header { background: #1f1f1f; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .points { background: #f39c12; color: #000; padding: 4px 10px; border-radius: 15px; font-weight: bold; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 8px 2px; border: none; border-radius: 8px; background: #2c2c2c; color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; }
         .tab-btn.active { background: #27ae60; }
         .section { display: none; }
         .section.active { display: block; }
-        .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 15px 0; }
-        .num { background: #27ae60; padding: 8px 0; border-radius: 4px; font-size: 12px; cursor: pointer; }
-        .num.taken { background: #c0392b; cursor: not-allowed; }
-        .game-box { background: #1e1e1e; padding: 20px; border-radius: 12px; margin-top: 10px; }
-        .action-btn { background: #2980b9; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; }
-        #race-track { background: #333; height: 60px; border-radius: 8px; position: relative; overflow: hidden; margin: 15px 0; }
-        #racer { font-size: 30px; position: absolute; left: 5px; top: 12px; transition: left 0.2s; }
+        .game-box { background: #1e1e1e; padding: 10px; border-radius: 12px; }
+        canvas { border-radius: 10px; display: block; margin: 5px auto; touch-action: none; }
+        .action-btn { background: #2980b9; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 6px; font-weight: bold; }
+        .controls { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; }
+        .ctrl-btn { flex: 1; padding: 14px 5px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
+        .dama-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 296px; height: 296px; margin: 8px auto; border: 4px solid #5c3a21; }
+        .cell { width: 37px; height: 37px; display: flex; justify-content: center; align-items: center; }
+        .cell.dark { background: #5c3a21; }
+        .cell.light { background: #deb887; }
+        .piece { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; }
+        .p-red { background: #e74c3c; border: 2px solid #fff; }
+        .p-black { background: #222; border: 2px solid #f1c40f; color: #f1c40f; }
+        .selected { box-shadow: 0 0 10px 3px #2ecc71; }
+        .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 8px 0; }
+        .num { background: #27ae60; padding: 6px 0; border-radius: 4px; font-size: 11px; cursor: pointer; }
+        .num.taken { background: #c0392b; }
     </style>
 </head>
 <body>
 
 <div class="header">
-    <span>🎮 Ethio Fun Hub</span>
+    <span>🎮 Ethio Game Hub</span>
     <span class="points">ነጥብ: <span id="pts">100</span></span>
 </div>
 
 <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('raffle', this)">🎟 ዕጣ (1-100)</button>
+    <button class="tab-btn active" onclick="showTab('race', this)">🏎 ውድድር</button>
+    <button class="tab-btn" onclick="showTab('dama', this)">♟ ዳማ</button>
     <button class="tab-btn" onclick="showTab('pool', this)">🎱 ፑል</button>
-    <button class="tab-btn" onclick="showTab('race', this)">🏎 ውድድር</button>
+    <button class="tab-btn" onclick="showTab('raffle', this)">🎟 ዕጣ</button>
 </div>
 
-<div id="raffle" class="section active">
-    <p>ቁጥር ይምረጡ (10 ነጥብ ይቀንሳል)</p>
-    <div class="grid" id="num-grid"></div>
-    <button class="action-btn" style="background:#8e44ad;" onclick="spinWinner()">🎰 ዕጣውን አሽከርክር</button>
-    <h3 id="winner-msg" style="color:#f1c40f;"></h3>
-</div>
-
-<div id="pool" class="section">
+<!-- 1. ባለ 10 ደረጃ ውድድር -->
+<div id="race" class="section active">
     <div class="game-box">
-        <h3>🎱 ፈጣን ፑል (Pool Shot)</h3>
-        <p>ኳሱን ወደ ጉድጓዱ ለማስገባት ኃይሉን አስተካክለው ይምቱ!</p>
-        <input type="range" id="power" min="1" max="100" value="50" style="width:100%;">
-        <p>የምት ኃይል: <span id="pwr-val">50</span>%</p>
-        <button class="action-btn" onclick="playPool()">ኳሱን ምታ (+20 ነጥብ)</button>
-        <p id="pool-res"></p>
+        <div style="display:flex; gap:5px; margin-bottom:6px;">
+            <select id="veh-type" style="flex:1; padding:6px; border-radius:6px;">
+                <option value="car">🏎 መኪና</option>
+                <option value="moto">🏍 ሞተር ሳይክል</option>
+            </select>
+            <select id="road-type" onchange="resetRace()" style="flex:1; padding:6px; border-radius:6px;">
+                <option value="city">🏙 ከተማ</option>
+                <option value="rural">🌾 ገጠር</option>
+                <option value="snow">❄️ በረዶ</option>
+            </select>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+            <span>ደረጃ (Level): <strong id="race-lvl" style="color:#f1c40f;">1 / 10</strong></span>
+            <span>ፍጥነት: <strong id="race-spd">0</strong> km/h</span>
+            <span>ርቀት: <strong id="race-dist">0</strong>%</span>
+        </div>
+        <canvas id="raceCanvas" width="290" height="310" style="background:#333;"></canvas>
+        <div class="controls">
+            <button class="ctrl-btn" style="background:#34495e;" onmousedown="moveCar(-1)" ontouchstart="moveCar(-1)">⬅️ ግራ</button>
+            <button class="ctrl-btn" style="background:#c0392b;" onmousedown="setBrake(true)" onmouseup="setBrake(false)" ontouchstart="setBrake(true)" ontouchend="setBrake(false)">🛑 ፍሬን</button>
+            <button class="ctrl-btn" style="background:#27ae60;" onmousedown="setGas(true)" onmouseup="setGas(false)" ontouchstart="setGas(true)" ontouchend="setGas(false)">⛽ ነዳጅ</button>
+            <button class="ctrl-btn" style="background:#34495e;" onmousedown="moveCar(1)" ontouchstart="moveCar(1)">ቀኝ ➡️</button>
+        </div>
     </div>
 </div>
 
-<div id="race" class="section">
+<!-- 2. ዳማ -->
+<div id="dama" class="section">
     <div class="game-box">
-        <h3>🏎 የፍጥነት ውድድር</h3>
-        <select id="vehicle" style="padding:8px; border-radius:5px; width:100%; margin-bottom:10px;">
-            <option value="🏎">🏎 የውድድር መኪና</option>
-            <option value="🏍">🏍 ሞተር ሳይክል</option>
-        </select>
-        <div id="race-track"><span id="racer">🏎</span></div>
-        <button class="action-btn" style="background:#e67e22;" onclick="boostRace()">⚡ ነዳጅ ስጥ (Tap!)</button>
-        <p id="race-res"></p>
+        <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span id="dama-turn" style="color:#2ecc71;">ተራ: ቀይ (አንተ)</span>
+            <button onclick="initDama()" style="background:#7f8c8d; color:#fff; border:none; border-radius:5px; padding:3px 8px;">🔄 እንደገና</button>
+        </div>
+        <div class="dama-board" id="dama-board"></div>
+    </div>
+</div>
+
+<!-- 3. ባለ 16 ኳሶች ፑል -->
+<div id="pool" class="section">
+    <div class="game-box">
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span>ቀጣይ ኳስ: <strong id="next-ball" style="color:#f1c40f;">1</strong></span>
+            <span id="pool-msg" style="color:#2ecc71;">ነጯን ኳስ ጎትተህ ምታ!</span>
+        </div>
+        <canvas id="poolCanvas" width="290" height="380" style="background:#0b6623; border:6px solid #5c3a21;"></canvas>
+        <button class="action-btn" style="background:#7f8c8d; padding:6px;" onclick="initPool()">🔄 ኳሶቹን ደርድር</button>
+    </div>
+</div>
+
+<!-- 4. 1-100 ዕጣ -->
+<div id="raffle" class="section">
+    <div class="game-box">
+        <p style="font-size:12px; margin:2px;">ቁጥር ይምረጡ (10 ነጥብ)</p>
+        <div class="grid" id="num-grid"></div>
+        <button class="action-btn" style="background:#8e44ad;" onclick="spinWinner()">🎰 ዕጣውን አሽከርክር</button>
+        <h4 id="winner-msg" style="color:#f1c40f; margin:6px 0;"></h4>
     </div>
 </div>
 
 <script>
     let points = 100;
-    let takenNumbers = [];
-    let pos = 5;
-
-    function updatePoints(val) {
-        points += val;
-        document.getElementById('pts').innerText = points;
-    }
-
+    function updatePoints(v) { points += v; document.getElementById('pts').innerText = points; }
     function showTab(id, btn) {
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -84,57 +118,78 @@
         btn.classList.add('active');
     }
 
-    const grid = document.getElementById('num-grid');
-    for (let i = 1; i <= 100; i++) {
-        let div = document.createElement('div');
-        div.className = 'num';
-        div.innerText = i;
-        div.onclick = function() {
-            if (takenNumbers.includes(i)) return;
-            if (points < 10) { alert('በቂ ነጥብ የለዎትም!'); return; }
-            updatePoints(-10);
-            takenNumbers.push(i);
-            div.classList.add('taken');
-        };
-        grid.appendChild(div);
+    // ================= 1. ባለ 10 ደረጃ ውድድር =================
+    const rCanvas = document.getElementById('raceCanvas');
+    const rCtx = rCanvas.getContext('2d');
+    let level = 1, speed = 0, dist = 0, carLane = 1, gas = false, brake = false;
+    let obstacles = [];
+    const lanes =;
+
+    function setGas(v) { gas = v; }
+    function setBrake(v) { brake = v; }
+    function moveCar(dir) { carLane = Math.max(0, Math.min(2, carLane + dir)); }
+
+    function resetRace() {
+        speed = 0; dist = 0; obstacles = [];
+        document.getElementById('race-lvl').innerText = level + ' / 10';
     }
 
-    function spinWinner() {
-        if (takenNumbers.length === 0) { alert('መጀመሪያ ቢያንስ አንድ ቁጥር ይምረጡ!'); return; }
-        let win = takenNumbers[Math.floor(Math.random() * takenNumbers.length)];
-        document.getElementById('winner-msg').innerText = '🎉 አሸናፊው ቁጥር: ' + win + ' (+50 ነጥብ!)';
-        updatePoints(50);
-    }
+    function updateRace() {
+        let road = document.getElementById('road-type').value;
+        let maxSpd = 6 + level * 1.2;
+        if (gas) speed = Math.min(maxSpd, speed + 0.25);
+        else if (brake) speed = Math.max(0, speed - 0.5);
+        else speed = Math.max(0, speed - 0.08);
 
-    document.getElementById('power').oninput = function() {
-        document.getElementById('pwr-val').innerText = this.value;
-    };
-    function playPool() {
-        let pwr = document.getElementById('power').value;
-        if (pwr >= 45 && pwr <= 65) {
-            document.getElementById('pool-res').innerText = '🎯 ድንቅ ምት! ኳሱ ገብቷል (+20 ነጥብ)';
-            updatePoints(20);
-        } else {
-            document.getElementById('pool-res').innerText = '❌ ስተሃል! ኃይሉን ከ45% - 65% መካከል አድርገው።';
+        if (road === 'snow' && brake) speed = Math.max(0, speed + 0.25); // በረዶ ላይ ይንሸራተታል
+
+        dist += speed * 0.05;
+        document.getElementById('race-spd').innerText = Math.round(speed * 15);
+        document.getElementById('race-dist').innerText = Math.min(100, Math.round(dist));
+
+        // ዳራ (መንገድ)
+        rCtx.fillStyle = road === 'city' ? '#2c3e50' : (road === 'rural' ? '#7f5539' : '#dfe6e9');
+        rCtx.fillRect(0, 0, 290, 310);
+        rCtx.strokeStyle = road === 'snow' ? '#74b9ff' : '#fff';
+        rCtx.setLineDash([15, 15]);
+        rCtx.beginPath(); rCtx.moveTo(100, 0); rCtx.lineTo(100, 310); rCtx.moveTo(190, 0); rCtx.lineTo(190, 310); rCtx.stroke();
+
+        // እንቅፋቶች መፍጠር
+        if (speed > 1 && Math.random() < 0.02 + level * 0.004) {
+            obstacles.push({ lane: Math.floor(Math.random() * 3), y: -30 });
         }
-    }
 
-    document.getElementById('vehicle').onchange = function() {
-        document.getElementById('racer').innerText = this.value;
-        pos = 5;
-        document.getElementById('racer').style.left = pos + 'px';
-    };
-    function boostRace() {
-        pos += 35;
-        let racer = document.getElementById('racer');
-        racer.style.left = pos + 'px';
-        if (pos >= 250) {
-            document.getElementById('race-res').innerText = '🏆 አሸንፈሃል! (+15 ነጥብ)';
-            updatePoints(15);
-            pos = 5;
-            setTimeout(() => { racer.style.left = '5px'; }, 500);
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            let o = obstacles[i];
+            o.y += speed;
+            rCtx.font = '26px sans-serif'; rCtx.textAlign = 'center';
+            rCtx.fillText(road === 'city' ? '🚙' : (road === 'rural' ? '🪨' : '⛄'), lanes[o.lane], o.y);
+
+            if (o.lane === carLane && o.y > 240 && o.y < 285) {
+                alert('💥 ተጋጭተሃል! ደረጃ ' + level + ' እንደገና ሞክር።');
+                resetRace(); return requestAnimationFrame(updateRace);
+            }
+            if (o.y > 330) obstacles.splice(i, 1);
         }
+
+        // ተጫዋች መኪና/ሞተር
+        let veh = document.getElementById('veh-type').value === 'car' ? '🏎' : '🏍';
+        rCtx.font = '32px sans-serif'; rCtx.textAlign = 'center';
+        rCtx.fillText(veh, lanes[carLane], 275);
+
+        if (dist >= 100) {
+            updatePoints(level * 10);
+            if (level < 10) {
+                alert('🏆 ደረጃ ' + level + ' አሸንፈሃል! (+' + (level * 10) + ' ነጥብ)');
+                level++;
+            } else {
+                alert('🎉 እንኳን ደስ አለህ! ሁሉንም 10 ደረጃዎች ጨርሰሃል!');
+                level = 1;
+            }
+            resetRace();
+        }
+        requestAnimationFrame(updateRace);
     }
-</script>
-</body>
-</html>
+    updateRace();
+
+    // ================= 2. ዳማ (Dama) =================
