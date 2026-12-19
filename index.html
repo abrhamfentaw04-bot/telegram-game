@@ -18,12 +18,12 @@
         canvas { border-radius: 10px; display: block; margin: 5px auto; touch-action: none; }
         .action-btn { background: #2980b9; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 14px; cursor: pointer; width: 100%; margin-top: 6px; font-weight: bold; }
         .controls { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; }
-        .ctrl-btn { flex: 1; padding: 14px 5px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
-        .dama-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 296px; height: 296px; margin: 8px auto; border: 4px solid #5c3a21; }
-        .cell { width: 37px; height: 37px; display: flex; justify-content: center; align-items: center; }
+        .ctrl-btn { flex: 1; padding: 14px 5px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; color: #fff; cursor: pointer; }
+        .dama-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 288px; height: 288px; margin: 8px auto; border: 4px solid #5c3a21; }
+        .cell { width: 36px; height: 36px; display: flex; justify-content: center; align-items: center; }
         .cell.dark { background: #5c3a21; }
         .cell.light { background: #deb887; }
-        .piece { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; }
+        .piece { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; }
         .p-red { background: #e74c3c; border: 2px solid #fff; }
         .p-black { background: #222; border: 2px solid #f1c40f; color: #f1c40f; }
         .selected { box-shadow: 0 0 10px 3px #2ecc71; }
@@ -61,7 +61,7 @@
             </select>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
-            <span>ደረጃ (Level): <strong id="race-lvl" style="color:#f1c40f;">1 / 10</strong></span>
+            <span>ደረጃ: <strong id="race-lvl" style="color:#f1c40f;">1 / 10</strong></span>
             <span>ፍጥነት: <strong id="race-spd">0</strong> km/h</span>
             <span>ርቀት: <strong id="race-dist">0</strong>%</span>
         </div>
@@ -118,7 +118,7 @@
         btn.classList.add('active');
     }
 
-    // ================= 1. ባለ 10 ደረጃ ውድድር =================
+    // 1. ውድድር
     const rCanvas = document.getElementById('raceCanvas');
     const rCtx = rCanvas.getContext('2d');
     let level = 1, speed = 0, dist = 0, carLane = 1, gas = false, brake = false;
@@ -141,20 +141,18 @@
         else if (brake) speed = Math.max(0, speed - 0.5);
         else speed = Math.max(0, speed - 0.08);
 
-        if (road === 'snow' && brake) speed = Math.max(0, speed + 0.25); // በረዶ ላይ ይንሸራተታል
+        if (road === 'snow' && brake) speed = Math.max(0, speed + 0.25);
 
         dist += speed * 0.05;
         document.getElementById('race-spd').innerText = Math.round(speed * 15);
         document.getElementById('race-dist').innerText = Math.min(100, Math.round(dist));
 
-        // ዳራ (መንገድ)
         rCtx.fillStyle = road === 'city' ? '#2c3e50' : (road === 'rural' ? '#7f5539' : '#dfe6e9');
         rCtx.fillRect(0, 0, 290, 310);
         rCtx.strokeStyle = road === 'snow' ? '#74b9ff' : '#fff';
         rCtx.setLineDash([15, 15]);
         rCtx.beginPath(); rCtx.moveTo(100, 0); rCtx.lineTo(100, 310); rCtx.moveTo(190, 0); rCtx.lineTo(190, 310); rCtx.stroke();
 
-        // እንቅፋቶች መፍጠር
         if (speed > 1 && Math.random() < 0.02 + level * 0.004) {
             obstacles.push({ lane: Math.floor(Math.random() * 3), y: -30 });
         }
@@ -172,7 +170,6 @@
             if (o.y > 330) obstacles.splice(i, 1);
         }
 
-        // ተጫዋች መኪና/ሞተር
         let veh = document.getElementById('veh-type').value === 'car' ? '🏎' : '🏍';
         rCtx.font = '32px sans-serif'; rCtx.textAlign = 'center';
         rCtx.fillText(veh, lanes[carLane], 275);
@@ -183,7 +180,7 @@
                 alert('🏆 ደረጃ ' + level + ' አሸንፈሃል! (+' + (level * 10) + ' ነጥብ)');
                 level++;
             } else {
-                alert('🎉 እንኳን ደስ አለህ! ሁሉንም 10 ደረጃዎች ጨርሰሃል!');
+                alert('🎉 ሁሉንም 10 ደረጃዎች ጨርሰሃል!');
                 level = 1;
             }
             resetRace();
@@ -192,4 +189,8 @@
     }
     updateRace();
 
-    // ================= 2. ዳማ (Dama) =================
+    // 2. ዳማ
+    let board = [], sel = null, turn = 'red';
+    function initDama() {
+        board = Array(8).fill().map(() => Array(8).fill(null));
+        for (let r = 0; r < 8; r++) {
