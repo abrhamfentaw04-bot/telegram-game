@@ -45,7 +45,6 @@
     <button class="tab-btn" onclick="showTab('raffle', this)">🎟 ዕጣ</button>
 </div>
 
-<!-- 1. ባለ 10 ደረጃ ውድድር -->
 <div id="race" class="section active">
     <div class="game-box">
         <div style="display:flex; gap:5px; margin-bottom:6px;">
@@ -74,7 +73,6 @@
     </div>
 </div>
 
-<!-- 2. ዳማ -->
 <div id="dama" class="section">
     <div class="game-box">
         <div style="display:flex; justify-content:space-between; font-size:13px;">
@@ -85,7 +83,6 @@
     </div>
 </div>
 
-<!-- 3. ባለ 16 ኳሶች ፑል -->
 <div id="pool" class="section">
     <div class="game-box">
         <div style="display:flex; justify-content:space-between; font-size:12px;">
@@ -97,7 +94,6 @@
     </div>
 </div>
 
-<!-- 4. 1-100 ዕጣ -->
 <div id="raffle" class="section">
     <div class="game-box">
         <p style="font-size:12px; margin:2px;">ቁጥር ይምረጡ (10 ነጥብ)</p>
@@ -135,7 +131,7 @@
         btn.classList.add('active');
     }
 
-    // 1. ባለ 10 ደረጃ ውድድር
+    // 1. ውድድር
     const rCanvas = document.getElementById('raceCanvas');
     const rCtx = rCanvas.getContext('2d');
     let level = 1, speed = 0, dist = 0, carLane = 1, gas = false, brake = false, roadOffset = 0;
@@ -193,3 +189,94 @@
         rCtx.textAlign = 'center';
         rCtx.textBaseline = 'middle';
 
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            let o = obstacles[i];
+            o.y += speed;
+function sDrag(e) {
+let p = getPPos(e), cue = balls[0];
+if (Math.hypot(p.x - cue.x, p.y - cue.y) < 35 && Math.hypot(cue.vx, cue.vy) === 0) {
+isDrag = true; dX = p.x; dY = p.y;
+}
+}
+function mDrag(e) { if (!isDrag) return; e.preventDefault(); let p = getPPos(e); dX = p.x; dY = p.y; }
+function eDrag() {
+if (!isDrag) return; isDrag = false;
+let cue = balls[0];
+cue.vx = Math.max(-13, Math.min(13, (cue.x - dX) * 0.15));
+cue.vy = Math.max(-13, Math.min(13, (cue.y - dY) * 0.15));
+playTone(220, 'sine', 0.1, 0.15);
+}
+function updatePool() {
+pCtx.clearRect(0, 0, 290, 380);
+pCtx.fillStyle = '#000';
+pockets.forEach(p => { pCtx.beginPath(); pCtx.arc(p.x, p.y, 14, 0, Math.PI * 2); pCtx.fill(); });
+for (let i = 0; i < balls.length; i++) {
+let b = balls[i]; if (!b.active) continue;
+b.x += b.vx; b.y += b.vy; b.vx *= 0.985; b.vy *= 0.985;
+if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
+if (b.x < R + 4) { b.x = R + 4; b.vx *= -0.85; }
+if (b.x > 286 - R) { b.x = 286 - R; b.vx *= -0.85; }
+if (b.y < R + 4) { b.y = R + 4; b.vy *= -0.85; }
+if (b.y > 376 - R) { b.y = 376 - R; b.vy *= -0.85; }
+pockets.forEach(p => {
+if (Math.hypot(b.x - p.x, b.y - p.y) < 15) {
+if (b.num === 0) {
+b.x = 145; b.y = 300; b.vx = 0; b.vy = 0;
+playTone(140, 'sawtooth', 0.25, 0.12);
+} else {
+b.active = false; updatePoints(b.num);
+playTone(650, 'sine', 0.2, 0.15);
+document.getElementById('pool-msg').innerText = '🎉 #' + b.num + ' (+' + b.num + ' ነጥብ)';
+updateNextBall();
+}
+}
+});
+for (let j = i + 1; j < balls.length; j++) {
+let b2 = balls[j]; if (!b2.active) continue;
+let dx = b2.x - b.x, dy = b2.y - b.y, dist = Math.hypot(dx, dy);
+if (dist < R * 2) {
+playTone(750, 'sine', 0.03, 0.04);
+let ang = Math.atan2(dy, dx), s = Math.sin(ang), c = Math.cos(ang);
+let vx1 = b.vx * c + b.vy * s, vy1 = b.vy * c - b.vx * s;
+let vx2 = b2.vx * c + b2.vy * s, vy2 = b2.vy * c - b2.vx * s;
+b.vx = vx2 * c - vy1 * s; b.vy = vy1 * c + vx2 * s;
+b2.vx = vx1 * c - vy2 * s; b2.vy = vy2 * c + vx1 * s;
+let ov = (R * 2 - dist) / 2;
+b.x -= ov * c; b.y -= ov * s; b2.x += ov * c; b2.y += ov * s;
+}
+}
+pCtx.beginPath(); pCtx.arc(b.x, b.y, R, 0, Math.PI * 2); pCtx.fillStyle = bCols[b.num]; pCtx.fill();
+if (b.num > 0) {
+pCtx.fillStyle = '#fff'; pCtx.beginPath(); pCtx.arc(b.x, b.y, 4, 0, Math.PI * 2); pCtx.fill();
+pCtx.fillStyle = '#000'; pCtx.font = 'bold 6.5px sans-serif'; pCtx.textAlign = 'center'; pCtx.textBaseline = 'middle';
+pCtx.fillText(b.num, b.x, b.y);
+}
+}
+if (isDrag) {
+let cue = balls[0]; pCtx.beginPath(); pCtx.moveTo(cue.x, cue.y);
+pCtx.lineTo(cue.x + (cue.x - dX), cue.y + (cue.y - dY));
+pCtx.strokeStyle = 'rgba(255,255,255,0.7)'; pCtx.lineWidth = 2; pCtx.stroke();
+}
+requestAnimationFrame(updatePool);
+}
+initPool(); updatePool();
+// 4. ዕጣ
+let taken = [];
+const grid = document.getElementById('num-grid');
+for (let i = 1; i <= 100; i++) {
+let d = document.createElement('div'); d.className = 'num'; d.innerText = i;
+d.onclick = () => {
+if (!taken.includes(i) && points >= 10) {
+updatePoints(-10); taken.push(i); d.classList.add('taken');
+playTone(480, 'sine', 0.1, 0.1);
+}
+};
+grid.appendChild(d);
+}
+function spinWinner() {
+if (!taken.length) return;
+let w = taken[Math.floor(Math.random() * taken.length)];
+playTone(720, 'triangle', 0.45, 0.18);
+document.getElementById('winner-msg').innerText = '🎉 አሸናፊ: ' + w + ' (+50 ነጥብ)';
+updatePoints(50);
+}
